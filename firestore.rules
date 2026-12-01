@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Hver liste har en lang, hemmelig kode. Bare den som kjenner koden kan lese og endre.
+    match /lists/{listId}/items/{itemId} {
+      allow read, delete: if listId.size() >= 20;
+      allow create, update: if listId.size() >= 20
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80;
+    }
+  }
+}

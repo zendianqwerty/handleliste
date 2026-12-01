@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5D50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Handleliste">
+<title>Handleliste</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF2EE; --surface:#FFFFFF; --ink:#1C2621; --muted:#5E6E65; --line:#D3DDD6;
+  --pine:#2F5D50; --berry:#B3263E; --done:#8A9890; --on-accent:#FFFFFF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A16; --surface:#1A241F; --ink:#E6EEE9; --muted:#9AAAA1; --line:#2C3A33;
+    --pine:#86C0AB; --berry:#F0687E; --done:#6F7E76; --on-accent:#121A16;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A16; --surface:#1A241F; --ink:#E6EEE9; --muted:#9AAAA1; --line:#2C3A33;
+  --pine:#86C0AB; --berry:#F0687E; --done:#6F7E76; --on-accent:#121A16;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px;border-radius:6px}
+
+.wrap{max-width:560px;margin:0 auto;padding:0 18px 140px}
+header{padding:32px 2px 18px}
+h1{
+  margin:0;font-weight:800;font-size:clamp(2.6rem,12vw,3.8rem);
+  line-height:.95;letter-spacing:-.035em;color:var(--pine);
+  font-variation-settings:"opsz" 96;
+}
+.count{margin:8px 0 0;color:var(--muted);font-size:1rem}
+
+.notice{
+  margin:0 0 16px;padding:12px 14px;border-left:4px solid var(--berry);
+  background:var(--surface);color:var(--ink);font-size:.95rem;border-radius:4px;
+}
+.notice[hidden]{display:none}
+
+ul{list-style:none;margin:0;padding:0}
+.list{border-top:1px solid var(--line)}
+.row{
+  display:flex;align-items:center;gap:12px;min-height:58px;
+  padding:8px 2px;border-bottom:1px solid var(--line);
+}
+.check{
+  flex:none;width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--pine);background:transparent;cursor:pointer;
+  display:grid;place-items:center;padding:0;
+}
+.check svg{width:16px;height:16px;opacity:0}
+.row.is-done .check{background:var(--berry);border-color:var(--berry)}
+.row.is-done .check svg{opacity:1}
+.check svg path{stroke:var(--on-accent)}
+.label{
+  flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 0;
+  cursor:text;overflow-wrap:anywhere;
+}
+.label .qty{color:var(--muted);margin-left:.45em;font-size:.9em}
+.row.is-done .label{color:var(--done);text-decoration:line-through;text-decoration-color:var(--berry);text-decoration-thickness:2px}
+.del{
+  flex:none;width:40px;height:40px;border:0;background:none;color:var(--muted);
+  font-size:24px;line-height:1;cursor:pointer;border-radius:50%;
+}
+.del:hover{color:var(--berry)}
+.flash{animation:flash .9s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--pine) 22%,transparent)}to{background:transparent}}
+
+.edit{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.edit input{
+  border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-width:0;
+}
+.edit .e-name{flex:2 1 140px}
+.edit .e-qty{flex:1 1 70px}
+.edit .btns{display:flex;gap:6px}
+
+.empty{color:var(--muted);padding:24px 2px;margin:0}
+
+.basket{margin-top:34px}
+.basket-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.basket h2{margin:0;font-size:1.05rem;font-weight:600;color:var(--muted)}
+.basket[hidden]{display:none}
+
+.btn{
+  border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:600;
+  background:var(--pine);color:var(--on-accent);
+}
+.btn.ghost{background:none;color:var(--pine);padding:8px 10px}
+.btn.warn{background:none;color:var(--berry);padding:8px 10px}
+.btn.small{padding:8px 14px;font-size:.92rem}
+
+.addbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+}
+.addbar form{max-width:560px;margin:0 auto;display:flex;gap:8px}
+.addbar input{
+  min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:11px 16px;
+}
+.addbar .a-name{flex:3}
+.addbar .a-qty{flex:1;max-width:110px}
+.addbar[hidden]{display:none}
+
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:6;
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;
+  display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);font-size:.95rem;
+}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:var(--bg);font-weight:700;padding:6px 12px;cursor:pointer;text-decoration:underline}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion: reduce){.flash{animation:none}}
+
+.toolbar{display:flex;gap:4px;margin-top:10px;margin-left:-10px}
+.setup{padding:8px 2px 0}
+.setup p{color:var(--muted);margin:0 0 16px;max-width:40ch}
+.setup .join{display:flex;gap:8px;margin-top:18px}
+.setup .join input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:11px 16px}
+.setup[hidden],.toolbar[hidden],#main[hidden]{display:none}
+.toast .t-btn[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Handleliste</h1>
+    <p class="count" id="count"></p>
+    <div class="toolbar" id="toolbar" hidden>
+      <button class="btn ghost small" id="share" type="button">Del listen</button>
+      <button class="btn ghost small" id="switch" type="button">Bytt liste</button>
+    </div>
+  </header>
+
+  <p class="notice" id="notice" hidden></p>
+
+  <section class="setup" id="setup" hidden>
+    <p>Lag en ny liste og del lenken med den du handler sammen med. Har du fått en lenke eller kode, limer du den inn under.</p>
+    <button class="btn" id="newList" type="button">Lag ny liste</button>
+    <form class="join" id="joinForm" autocomplete="off">
+      <label class="sr" for="joinCode">Lenke eller kode</label>
+      <input id="joinCode" placeholder="Lim inn lenke eller kode">
+      <button class="btn ghost" type="submit">Bli med</button>
+    </form>
+  </section>
+
+  <div id="main" hidden>
+    <ul class="list" id="open" aria-label="Skal kjøpes"></ul>
+    <p class="empty" id="empty" hidden>Listen er tom. Skriv inn det dere trenger nederst.</p>
+
+    <section class="basket" id="basket" hidden>
+      <div class="basket-head">
+        <h2 id="basketTitle">I kurven</h2>
+        <button class="btn warn small" id="clearDone" type="button">Fjern alt i kurven</button>
+      </div>
+      <ul id="done" aria-label="Kjøpt"></ul>
+    </section>
+  </div>
+</div>
+
+<div class="addbar" id="addbar" hidden>
+  <form id="addForm" autocomplete="off">
+    <label class="sr" for="aName">Vare</label>
+    <input class="a-name" id="aName" maxlength="80" placeholder="Hva trengs?" enterkeyhint="done">
+    <label class="sr" for="aQty">Antall</label>
+    <input class="a-qty" id="aQty" maxlength="20" placeholder="Antall">
+    <button class="btn" type="submit">Legg til</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toastText"></span>
+  <button type="button" class="t-btn" id="toastUndo">Angre</button>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
